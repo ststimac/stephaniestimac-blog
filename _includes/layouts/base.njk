@@ -8,9 +8,11 @@
     <link rel="alternate" href="{{ metadata.feed.path | url }}" type="application/atom+xml" title="{{ metadata.title }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="/fonts/TAN-PEARL.woff2" type="font/woff2" as="font" crossorigin="anonymous">
-    <link rel="preload" href="/fonts/TAN-PEARL.woff"  type="font/woff" as="font" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">    
+    <link rel="preload" href="{{ '/fonts/TAN-PEARL.woff2' | url }}" type="font/woff2" as="font" crossorigin="anonymous">
+    {% if heroBackground %}
+    <link rel="preload" href="{{ heroBackground | url }}" as="image">
+    {% endif %}
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
     <link rel="icon" href="/img/favicon.svg" type="image/svg">
     
   </head>
@@ -84,5 +86,36 @@
           <div class="copyright">&copy; 2026. Stephanie Stimac - All rights reserved.</div>
         </div>
     </footer>
+    <script>
+      function activateTileTransition(vt) {
+        if (!vt) return;
+        document.querySelectorAll('.postlist-item').forEach((tile) => {
+          tile.style.viewTransitionName = 'none';
+        });
+        const item = [...document.querySelectorAll('.postlist-item')].find(
+          (el) => el.style.getPropertyValue('--vt').trim() === vt
+        );
+        if (item) item.style.viewTransitionName = vt;
+      }
+
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest('a.postlist-link');
+        if (!link) return;
+
+        const item = link.closest('.postlist-item');
+        if (!item) return;
+
+        const vt = item.style.getPropertyValue('--vt').trim();
+        if (vt) {
+          sessionStorage.setItem('active-vt', vt);
+          activateTileTransition(vt);
+        }
+      }, { capture: true });
+
+      window.addEventListener('pagereveal', (event) => {
+        if (!event.viewTransition) return;
+        activateTileTransition(sessionStorage.getItem('active-vt'));
+      });
+    </script>
   </body>
 </html>

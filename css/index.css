@@ -3,11 +3,70 @@
   src: url("/fonts/TAN-PEARL.woff2") format("woff2"),
        url("/fonts/TAN-PEARL.woff") format("woff");
   font-weight: normal;
-  font-display: optional;
+  font-display: swap;
 }
 
 @view-transition {
   navigation: auto;
+}
+
+/* Persistent header across navigations */
+header {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+  mix-blend-mode: normal;
+  height: 100%;
+  overflow: clip;
+}
+
+/* Page-level transition: simple crossfade (no scale — avoids fighting the tile morph) */
+::view-transition-old(root) {
+  animation: 0.25s ease-out both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 0.3s ease-in both vt-fade-in;
+}
+
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+
+/* Shared-element morph: tile ↔ hero only */
+::view-transition-group(site-header) {
+  animation: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-group(root) {
+  animation-duration: 0.3s;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+  height: 100%;
+  width: 100%;
+  overflow: clip;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }
 
 
@@ -190,11 +249,38 @@ main {
 
 .blog-hero {
   position: relative;
+  background-size: cover;
+  background-position: center;
+  max-width: 96rem;
+  width: 100%;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  view-transition-name: var(--vt);
 }
 
-  .blog-hero h1 {
-    position: absolute;
-  }
+.blog-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 1;
+}
+
+.blog-hero h1 {
+  position: relative;
+  z-index: 2;
+  color: white;
+  text-align: center;
+  margin: 0;
+  padding: 2rem;
+}
 
 img.post-hero {
   max-width: 96rem;
@@ -245,6 +331,10 @@ img.post-hero {
 
   .blog-post h4 + ul {
     margin-top: .2rem;
+  }
+
+  .blog-post img {
+    max-width: max-content;
   }
 
 .post-back {
@@ -405,7 +495,7 @@ nav {
 
 .nav a,
 .nav > .nav-item .nav-item-active a[href] {
-  color: var(--darkgrey);
+  color: var(--darkgray);
 }
 
 .nav-item {
@@ -513,6 +603,8 @@ nav {
   
   overflow: hidden;
   position: relative;
+  contain: layout;
+  view-transition-name: none;
 }
 
 /* Tile hover experiment */
