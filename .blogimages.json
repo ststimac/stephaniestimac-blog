@@ -1,0 +1,10 @@
+{
+  "imageFolder": "img/${year}/${month}",
+  "postPattern": "posts/(?<year>\\d{4})/(?<month>\\d{2})/",
+  "urlPrefix": "/",
+  "thumbnailField": "images.thumb",
+  "convertToWebp": true,
+  "webpQuality": 80,
+  "maxWidth": 1600,
+  "stripMetadata": true
+}
