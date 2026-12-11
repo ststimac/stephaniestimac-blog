@@ -3,3 +3,4 @@ node_modules/
 package-lock.json
 _includes/.DS_Store
 .DS_Store
+!tools/vscode-blog-images/package-lock.json

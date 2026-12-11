@@ -1,2 +1,6 @@
 README.md
 _11ty/
+tools/
+.netlify/
+**/node_modules/**
+Claude outputs/
